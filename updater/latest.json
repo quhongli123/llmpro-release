@@ -1,27 +1,27 @@
 {
-  "version": "0.2.183",
-  "notes": "## llmpro v0.2.183\n\n- 修复 Antigravity 和 Antigravity IDE 同时安装时，llmpro 接管和启动的是 IDE 的问题；现在一律使用主应用（Antigravity）。\n- 修复 Antigravity 网关配置丢失时从 llmpro 启动不恢复接管的问题；只要没取消过接管，启动时会自动重写网关，不再出现 Google 登录墙。\n- Antigravity / Gemini 简易模式的「添加模型」「保存并启动」按钮统一移到模型列表底部，与其他客户端一致。",
-  "pub_date": "2026-12-04T08:55:16.700Z",
+  "version": "0.2.184",
+  "notes": "## llmpro v0.2.184\n\n- 修复「保存并启动客户端」可能不保存当前表单就直接启动的问题；现在所有客户端一律先把表单（包括自动补齐的默认模型和思考档位）完整落盘，再启动客户端，启动的客户端不再使用旧配置。",
+  "pub_date": "2026-12-04T12:14:45.069Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaXBRcG1uWkdtZTl2dHZoM1Z1WXlGa3NzdkVHWTNtSFhPQlMwbXJyUkZPdUVkd0FkdVFNSDk2bUFQelFQZ013d3QzQitVWW0yaDhPcUZmblFKQ0ZnRm5ZMTFzUTM2UWc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzc0NTAxCWZpbGU6bGxtcHJvX2FhcmNoNjQuYXBwLnRhci5negl2ZXJzaW9uOjAuMi4xODMKQXN1cUFienJwRXI0Zm5FV0t1RlZLOUN3U1BxNW9VZWtwNko2WE1nYTl1T2RFdk82UEg0bHU4ajVSeW8vNU9NcnB1K3BFNGwxVmgySFNmNU5YYnpQQmc9PQo=",
-      "url": "https://playground-modelbest.obs.cn-north-4.myhuaweicloud.com/llmpro/0.2.183/llmpro_aarch64.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaXBRcG1uWkdtZTVVRENTbjNFOXFKU2ZOay9rQmRDM2ozdzhGNldwQXpOV050L1JtZ1JReVMyNVVVTEx6dFVVeXkvWHVTRGlaY3FUbmlkQ1dxNksxb2FQZERrRW5IY0FVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzg2NDcxCWZpbGU6bGxtcHJvX2FhcmNoNjQuYXBwLnRhci5negl2ZXJzaW9uOjAuMi4xODQKMk5oQ1Q5WjVDNytqRm8vSDlrRFdoSUFNN3B0b2dHdVJ2M0lrYkptK2F4aUxKQWlIMGRjMi9VQmZSRUNLaWYyVDRuNGp0RFkrbzk2YlJhL0h1T2VDQUE9PQo=",
+      "url": "https://playground-modelbest.obs.cn-north-4.myhuaweicloud.com/llmpro/0.2.184/llmpro_aarch64.app.tar.gz"
     },
     "darwin-aarch64-app": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaXBRcG1uWkdtZTl2dHZoM1Z1WXlGa3NzdkVHWTNtSFhPQlMwbXJyUkZPdUVkd0FkdVFNSDk2bUFQelFQZ013d3QzQitVWW0yaDhPcUZmblFKQ0ZnRm5ZMTFzUTM2UWc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzc0NTAxCWZpbGU6bGxtcHJvX2FhcmNoNjQuYXBwLnRhci5negl2ZXJzaW9uOjAuMi4xODMKQXN1cUFienJwRXI0Zm5FV0t1RlZLOUN3U1BxNW9VZWtwNko2WE1nYTl1T2RFdk82UEg0bHU4ajVSeW8vNU9NcnB1K3BFNGwxVmgySFNmNU5YYnpQQmc9PQo=",
-      "url": "https://playground-modelbest.obs.cn-north-4.myhuaweicloud.com/llmpro/0.2.183/llmpro_aarch64.app.tar.gz"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaXBRcG1uWkdtZTVVRENTbjNFOXFKU2ZOay9rQmRDM2ozdzhGNldwQXpOV050L1JtZ1JReVMyNVVVTEx6dFVVeXkvWHVTRGlaY3FUbmlkQ1dxNksxb2FQZERrRW5IY0FVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzg2NDcxCWZpbGU6bGxtcHJvX2FhcmNoNjQuYXBwLnRhci5negl2ZXJzaW9uOjAuMi4xODQKMk5oQ1Q5WjVDNytqRm8vSDlrRFdoSUFNN3B0b2dHdVJ2M0lrYkptK2F4aUxKQWlIMGRjMi9VQmZSRUNLaWYyVDRuNGp0RFkrbzk2YlJhL0h1T2VDQUE9PQo=",
+      "url": "https://playground-modelbest.obs.cn-north-4.myhuaweicloud.com/llmpro/0.2.184/llmpro_aarch64.app.tar.gz"
     },
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaXBRcG1uWkdtZStoakREcjRJbjl1MEIrMVZHTUgxSXRyaWtxMUM4U0lDNURRWVZmSGZHVFVwVDJsLzBCcTc3K0wrNFpuZU5TdU55WVB3cy9Ea3Zhd2tQREkzRmtNdGc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzc0NDIwCWZpbGU6bGxtcHJvXzAuMi4xODNfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMi4xODMKeXNhM1paV0xHRG52R0VYU2ZTMVlKc2lEMnd3bEZCRytJOEFteTRTbWJPT3pmTEszd0V2dDl0VUlKMXphM0NaSUtJTVJqUk1hczZZeGxPelZOYWhsQ2c9PQo=",
-      "url": "https://playground-modelbest.obs.cn-north-4.myhuaweicloud.com/llmpro/0.2.183/llmpro_0.2.183_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaXBRcG1uWkdtZTNMYzVhTWRIYloyblFRRGgxb21hTFdac0lQNHIvOXdqYms3ei85ZlpqVUNJdkhPREM2MmF4TVdoK09QSUNwcHIySitFYTRGTEhXeUJNY3NaQnFHR2cwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzg2Mzg0CWZpbGU6bGxtcHJvXzAuMi4xODRfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMi4xODQKaG5uU1JDNVlXT2VmaHhKMmdFU3JxVXBGbXIzejFnMmdvc1dMYS9zNEZGVHBaZkdZaWVpM2x6UjRXbGpRL3EwWHBLdllLZThJdjhlZTZ4U0tBMDBRQWc9PQo=",
+      "url": "https://playground-modelbest.obs.cn-north-4.myhuaweicloud.com/llmpro/0.2.184/llmpro_0.2.184_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaXBRcG1uWkdtZStoakREcjRJbjl1MEIrMVZHTUgxSXRyaWtxMUM4U0lDNURRWVZmSGZHVFVwVDJsLzBCcTc3K0wrNFpuZU5TdU55WVB3cy9Ea3Zhd2tQREkzRmtNdGc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzc0NDIwCWZpbGU6bGxtcHJvXzAuMi4xODNfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMi4xODMKeXNhM1paV0xHRG52R0VYU2ZTMVlKc2lEMnd3bEZCRytJOEFteTRTbWJPT3pmTEszd0V2dDl0VUlKMXphM0NaSUtJTVJqUk1hczZZeGxPelZOYWhsQ2c9PQo=",
-      "url": "https://playground-modelbest.obs.cn-north-4.myhuaweicloud.com/llmpro/0.2.183/llmpro_0.2.183_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaXBRcG1uWkdtZTNMYzVhTWRIYloyblFRRGgxb21hTFdac0lQNHIvOXdqYms3ei85ZlpqVUNJdkhPREM2MmF4TVdoK09QSUNwcHIySitFYTRGTEhXeUJNY3NaQnFHR2cwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzg2Mzg0CWZpbGU6bGxtcHJvXzAuMi4xODRfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMi4xODQKaG5uU1JDNVlXT2VmaHhKMmdFU3JxVXBGbXIzejFnMmdvc1dMYS9zNEZGVHBaZkdZaWVpM2x6UjRXbGpRL3EwWHBLdllLZThJdjhlZTZ4U0tBMDBRQWc9PQo=",
+      "url": "https://playground-modelbest.obs.cn-north-4.myhuaweicloud.com/llmpro/0.2.184/llmpro_0.2.184_x64-setup.exe"
     },
     "windows-x86_64-msi": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaXBRcG1uWkdtZTcxbVJpSmY4VU12d2p0Uk4yYUpTSVlhb2tIZlV6NFcrdlIzOC90OWtiejBlTTNuZUtYVnJFcXRDcGt1cldqUnljWUpZQVlsWnhQZWFQRlJscXczSUFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzc0NDIxCWZpbGU6bGxtcHJvXzAuMi4xODNfeDY0X2VuLVVTLm1zaQl2ZXJzaW9uOjAuMi4xODMKTWdmRU1GeXUxVWU3ZnNkNEdYK0RFSG03SkkrWGRjbFU0amJpZnJBQ2FIUUk3aEhnbEhVNWtiMFozdTlOdmdTa3dJK3Y2VDJhNnI4RkhvQ3pDOVpOQ0E9PQo=",
-      "url": "https://playground-modelbest.obs.cn-north-4.myhuaweicloud.com/llmpro/0.2.183/llmpro_0.2.183_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTaXBRcG1uWkdtZTFkZTRpc09IbUU3ZGFoVWs0SVlKcDZ5SUU1cTUzSjRXQ2hmS09KdE9kL1Z3OTJoSUZqMkhndTR5VEE3bXA2L21yMmxJQ0tZOG1OMjh1QnZFb0VOL0FzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Mzg2Mzg1CWZpbGU6bGxtcHJvXzAuMi4xODRfeDY0X2VuLVVTLm1zaQl2ZXJzaW9uOjAuMi4xODQKOGZHdW5zTVlqcUdsd0xyUm1XNTJWajZURndjUEN4Kzc2RWhiVmJnQWlXRUlmZWttbjZ0ZDVFZy9SWDROaE4yNDBCQXc5bWdYUmRYNUJvYXBiSWFvQkE9PQo=",
+      "url": "https://playground-modelbest.obs.cn-north-4.myhuaweicloud.com/llmpro/0.2.184/llmpro_0.2.184_x64_en-US.msi"
     }
   }
 }
