@@ -160,7 +160,7 @@ jobs:
             target: x86_64-pc-windows-msvc
             bundles: nsis,msi
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
+    timeout-minutes: ${{ matrix.name == 'macos-intel' && 80 || 40 }}
 
     steps:
       - name: Checkout private source

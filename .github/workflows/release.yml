@@ -513,6 +513,17 @@ jobs:
             "$dmg_out" "$updater" "$updater.sig" \
             --clobber
 
+      - name: Verify signed Intel app on native macOS
+        if: matrix.arch == 'x86_64'
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          exe="$RUNNER_TEMP/llmpro-macos-release/llmpro.app/Contents/MacOS/llmpro"
+          test "$("$exe" --version)" = "llmpro ${RELEASE_TAG#v}"
+          echo "Verified signed $RELEASE_TAG on native Intel macOS"
+
   package-windows:
     name: Sign Windows updater artifacts
     needs: prepare
