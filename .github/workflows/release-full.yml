@@ -48,7 +48,8 @@ jobs:
             throw new Error('source_ref must be the same stable version tag as release_tag');
           }
           const include = [
-            { name: 'macos', platform: 'macos-15', args: '--target aarch64-apple-darwin --bundles app,dmg' },
+            { name: 'macos', platform: 'macos-15-intel', arch: 'x86_64', cpu: 'x86_64', args: '--target x86_64-apple-darwin --bundles app,dmg' },
+            { name: 'macos', platform: 'macos-15', arch: 'aarch64', cpu: 'arm64', args: '--target aarch64-apple-darwin --bundles app,dmg' },
             { name: 'windows', platform: 'windows-2022', args: '--target x86_64-pc-windows-msvc --bundles nsis,msi' },
           ];
           process.stdout.write(`matrix=${JSON.stringify({ include })}\n`);
@@ -166,6 +167,9 @@ jobs:
       max-parallel: 1
       matrix: ${{ fromJSON(needs.resolve-platforms.outputs.matrix) }}
     runs-on: ${{ matrix.platform }}
+    env:
+      MAC_ARCH: ${{ matrix.arch }}
+      MAC_CPU: ${{ matrix.cpu }}
 
     steps:
       # SOURCE_REPO_TOKEN 由公开发布仓提供，只读访问私有源码。
@@ -302,7 +306,7 @@ jobs:
           set -euo pipefail
           version="${RELEASE_TAG#v}"
           app="$(find source/src-tauri/target -type d -path '*/release/bundle/macos/llmpro.app' -print -quit)"
-          dmg="$(find source/src-tauri/target -type f -name "llmpro_${version}_aarch64.dmg" -print -quit)"
+          dmg="$(find source/src-tauri/target -type f -name "llmpro_${version}_*.dmg" -print -quit)"
           test -n "$app" && test -n "$dmg"
 
           app_zip="${RUNNER_TEMP}/llmpro.app.zip"
@@ -321,10 +325,11 @@ jobs:
           set -euo pipefail
           version="${RELEASE_TAG#v}"
           app="$(find source/src-tauri/target -type d -path '*/release/bundle/macos/llmpro.app' -print -quit)"
-          dmg="$(find source/src-tauri/target -type f -name "llmpro_${version}_aarch64.dmg" -print -quit)"
+          dmg="$(find source/src-tauri/target -type f -name "llmpro_${version}_*.dmg" -print -quit)"
           test -n "$app" && test -n "$dmg"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$version"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = "cn.modelbest.llmpro"
+          test "$(lipo -archs "$app/Contents/MacOS/llmpro")" = "$MAC_CPU"
           test "$("$app/Contents/MacOS/llmpro" --version)" = "llmpro $version"
           codesign --verify --deep --strict --verbose=2 "$app"
           spctl --assess --type execute --verbose=2 "$app"
@@ -380,10 +385,16 @@ jobs:
         run: |
           set -euo pipefail
           version="${RELEASE_TAG#v}"
-          dmg="$(find source/src-tauri/target -type f -name "llmpro_${version}_aarch64.dmg" -print -quit)"
+          dmg="$(find source/src-tauri/target -type f -name "llmpro_${version}_*.dmg" -print -quit)"
           test -n "$dmg"
           xcrun stapler validate "$dmg"
-          gh release upload "$RELEASE_TAG" "$dmg" \
+          app="$(find source/src-tauri/target -type d -path '*/release/bundle/macos/llmpro.app' -print -quit)"
+          out="$RUNNER_TEMP/llmpro_${version}_${MAC_ARCH}.dmg"
+          updater="$RUNNER_TEMP/llmpro_${MAC_ARCH}.app.tar.gz"
+          cp "$dmg" "$out"
+          cp "$app.tar.gz" "$updater"
+          cp "$app.tar.gz.sig" "$updater.sig"
+          gh release upload "$RELEASE_TAG" "$out" "$updater" "$updater.sig" \
             --repo "$GITHUB_REPOSITORY" \
             --clobber
 
@@ -397,6 +408,9 @@ jobs:
       - name: Checkout release repository
         uses: actions/checkout@v4
 
+      - name: Check updater platform mapping
+        run: node --test scripts/manifest.test.mjs
+
       - name: Download all generated release assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -408,6 +422,17 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --pattern '*' \
             --dir .release-assets
+
+      - name: Create updater manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_ASSET_DIR: .release-assets
+          RELEASE_NOTES_FILE: ${{ runner.temp }}/release-notes.md
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json body --jq '.body' > "$RELEASE_NOTES_FILE"
+          node scripts/create-latest-json.mjs
 
       - name: Prepare OBS manifest and upload directory
         env:

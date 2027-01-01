@@ -156,6 +156,7 @@ jobs:
       release_tag: ${{ steps.validate.outputs.release_tag }}
       source_sha: ${{ steps.source.outputs.source_sha }}
       candidate_run_id: ${{ steps.candidate.outputs.run_id }}
+      intel_artifact_id: ${{ steps.candidate.outputs.intel_artifact_id }}
       mac_artifact_id: ${{ steps.candidate.outputs.mac_artifact_id }}
       windows_artifact_id: ${{ steps.candidate.outputs.windows_artifact_id }}
       candidate_repository: ${{ steps.candidate.outputs.repository }}
@@ -215,6 +216,7 @@ jobs:
         run: |
           set -euo pipefail
           mac_name="llmpro-candidate-${SOURCE_SHA}-macos"
+          intel_name="llmpro-candidate-${SOURCE_SHA}-macos-intel"
           windows_name="llmpro-candidate-${SOURCE_SHA}-windows"
           repository=""
           run_id=""
@@ -244,25 +246,16 @@ jobs:
             fi
           else
             artifacts_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100")"
-            mac_artifact_id="$(jq -r --arg name "$mac_name" '
-              .artifacts
-              | map(select(.expired == false and .name == $name))
-              | sort_by(.created_at)
-              | reverse
-              | .[0].id // empty
+            # 手动发布只选同一次构建的完整候选包，避免混入其他重试的文件。
+            run_id="$(jq -r --arg arm "$mac_name" --arg intel "$intel_name" --arg win "$windows_name" '
+              .artifacts | map(select(.expired == false and .workflow_run.id != null))
+              | group_by(.workflow_run.id)
+              | map(select(([$arm, $intel, $win] - map(.name)) == []))
+              | max_by(.[0].workflow_run.id) | .[0].workflow_run.id // empty
             ' <<<"$artifacts_json")"
-            windows_artifact_id="$(jq -r --arg name "$windows_name" '
-              .artifacts
-              | map(select(.expired == false and .name == $name))
-              | sort_by(.created_at)
-              | reverse
-              | .[0].id // empty
-            ' <<<"$artifacts_json")"
-            if [[ -n "$mac_artifact_id" && -n "$windows_artifact_id" ]]; then
+            if [[ -n "$run_id" ]]; then
               repository="$GITHUB_REPOSITORY"
-              run_id="$(jq -r --arg name "$mac_name" '
-                .artifacts[] | select(.name == $name) | .workflow_run.id // empty
-              ' <<<"$artifacts_json" | head -1)"
+              artifacts_json="$(gh api "repos/$repository/actions/runs/$run_id/artifacts?per_page=100")"
             fi
           fi
 
@@ -289,6 +282,9 @@ jobs:
             exit 1
           fi
 
+          intel_artifact_id="$(jq -r --arg name "$intel_name" '
+            .artifacts | map(select(.expired == false and .name == $name)) | .[0].id // empty
+          ' <<<"$artifacts_json")"
           mac_artifact_id="$(jq -r --arg name "$mac_name" '
             .artifacts | map(select(.expired == false and .name == $name)) | .[0].id // empty
           ' <<<"$artifacts_json")"
@@ -298,16 +294,18 @@ jobs:
           if [[ -z "$mac_artifact_id" || -z "$windows_artifact_id" ]]; then
             # 私有源码仓使用旧 artifact 名称。
             mac_artifact_id="$(jq -r '.artifacts[] | select(.expired == false and .name == "llmpro-macOS-aarch64-apple-darwin") | .id' <<<"$artifacts_json" | head -1)"
+            intel_artifact_id="$(jq -r '.artifacts[] | select(.expired == false and .name == "llmpro-macOS-x86_64-apple-darwin") | .id' <<<"$artifacts_json" | head -1)"
             windows_artifact_id="$(jq -r '.artifacts[] | select(.expired == false and .name == "llmpro-Windows-x86_64-pc-windows-msvc") | .id' <<<"$artifacts_json" | head -1)"
           fi
-          if [[ -z "$mac_artifact_id" || -z "$windows_artifact_id" ]]; then
-            echo "::error title=Candidate artifacts missing::Repository $repository must contain both macOS and Windows candidates for $SOURCE_SHA"
+          if [[ -z "$mac_artifact_id" || -z "$intel_artifact_id" || -z "$windows_artifact_id" ]]; then
+            echo "::error title=Candidate artifacts missing::Repository $repository must contain Apple Silicon, Intel Mac and Windows candidates for $SOURCE_SHA"
             exit 1
           fi
 
           {
             echo "repository=$repository"
             echo "run_id=$run_id"
+            echo "intel_artifact_id=$intel_artifact_id"
             echo "mac_artifact_id=$mac_artifact_id"
             echo "windows_artifact_id=$windows_artifact_id"
           } >> "$GITHUB_OUTPUT"
@@ -376,7 +374,18 @@ jobs:
           fi
 
   package-macos:
-    name: Sign and notarize macOS
+    name: Sign and notarize macOS (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            cpu: arm64
+          - arch: x86_64
+            cpu: x86_64
+    env:
+      MAC_ARCH: ${{ matrix.arch }}
+      MAC_CPU: ${{ matrix.cpu }}
     needs: prepare
     if: needs.prepare.outputs.platform == 'all' || needs.prepare.outputs.platform == 'macos'
     runs-on: macos-15-intel
@@ -393,7 +402,7 @@ jobs:
         env:
           GH_TOKEN: ${{ needs.prepare.outputs.candidate_repository == github.repository && github.token || secrets.SOURCE_REPO_TOKEN }}
           CANDIDATE_REPOSITORY: ${{ needs.prepare.outputs.candidate_repository }}
-          ARTIFACT_ID: ${{ needs.prepare.outputs.mac_artifact_id }}
+          ARTIFACT_ID: ${{ matrix.arch == 'x86_64' && needs.prepare.outputs.intel_artifact_id || needs.prepare.outputs.mac_artifact_id }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/macos-candidate"
@@ -419,7 +428,7 @@ jobs:
           mount="$RUNNER_TEMP/llmpro-candidate-mount"
           mkdir -p "$work" "$mount"
 
-          dmg_in="$(find "$RUNNER_TEMP/macos-candidate" -type f -name "llmpro_${version}_aarch64.dmg" -print -quit)"
+          dmg_in="$(find "$RUNNER_TEMP/macos-candidate" -type f -name "llmpro_${version}_*.dmg" -print -quit)"
           test -n "$dmg_in"
 
           attach_dir="$(mktemp -d "$RUNNER_TEMP/attach.XXXXXX")"
@@ -430,6 +439,7 @@ jobs:
           trap - EXIT
 
           app="$work/llmpro.app"
+          test "$(lipo -archs "$app/Contents/MacOS/llmpro")" = "$MAC_CPU"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$version"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = "cn.modelbest.llmpro"
 
@@ -482,7 +492,7 @@ jobs:
           mkdir -p "$stage"
           ditto "$app" "$stage/llmpro.app"
           ln -s /Applications "$stage/Applications"
-          dmg_out="$work/llmpro_${version}_aarch64.dmg"
+          dmg_out="$work/llmpro_${version}_${MAC_ARCH}.dmg"
           hdiutil create -volname llmpro -srcfolder "$stage" -ov -format UDZO "$dmg_out" >/dev/null
           codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$dmg_out"
           notarize "$dmg_out"
@@ -492,7 +502,7 @@ jobs:
           spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg_out"
           hdiutil verify "$dmg_out"
 
-          updater="$work/llmpro_aarch64.app.tar.gz"
+          updater="$work/llmpro_${MAC_ARCH}.app.tar.gz"
           tar -czf "$updater" -C "$work" llmpro.app
           npm exec --yes --package=@tauri-apps/cli@2.12.4 -- \
             tauri signer sign "$updater" --app-version "$version"
@@ -569,6 +579,9 @@ jobs:
     steps:
       - name: Checkout release repository
         uses: actions/checkout@v4
+
+      - name: Check updater platform mapping
+        run: node --test scripts/manifest.test.mjs
 
       - name: Download all generated release assets
         env:

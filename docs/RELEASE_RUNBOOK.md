@@ -57,7 +57,7 @@ quhongli123/llmpro（私有源码）
   -> vX.Y.Z Tag
   -> quhongli123/llmpro-release/prepare-release.yml
        -> preflight
-       -> macOS Apple Silicon 未签名 DMG
+       -> macOS Apple Silicon 与 Intel 独立的未签名 DMG
        -> Windows x64 未签名 EXE / MSI
        -> candidate artifacts
        -> release metadata artifact
@@ -78,6 +78,7 @@ quhongli123/llmpro（私有源码）
 | 平台                | 产物                                                               |
 | ------------------- | ------------------------------------------------------------------ |
 | macOS Apple Silicon | `llmpro_X.Y.Z_aarch64.dmg`、`llmpro_aarch64.app.tar.gz`、`.sig`    |
+| macOS Intel | `llmpro_X.Y.Z_x86_64.dmg`、`llmpro_x86_64.app.tar.gz`、`.sig`    |
 | Windows x64         | `llmpro_X.Y.Z_x64-setup.exe`、`llmpro_X.Y.Z_x64_en-US.msi`、`.sig` |
 
 Linux 不在当前正式发布 job 中，不能把 README 里的 Linux 文件名当作已发布事实。
@@ -317,7 +318,7 @@ or your spending limit needs to be increased.
    - 校验 Apple / OBS / Tauri updater 配置；
    - 校验 OBS 当前版本小于目标版本。
 2. 并行构建
-   - macOS Apple Silicon：未签名 DMG；
+   - macOS Apple Silicon 和 Intel 各一个未签名 DMG；
    - Windows x64：未签名 NSIS EXE + MSI。
 3. 上传 candidate artifact：
    - `llmpro-candidate-<source-sha>-macos`
@@ -390,8 +391,11 @@ GitHub Release 正常应包含：
 ```text
 latest.json
 llmpro_X.Y.Z_aarch64.dmg
+llmpro_X.Y.Z_x86_64.dmg
 llmpro_aarch64.app.tar.gz
+llmpro_x86_64.app.tar.gz
 llmpro_aarch64.app.tar.gz.sig
+llmpro_x86_64.app.tar.gz.sig
 llmpro_X.Y.Z_x64-setup.exe
 llmpro_X.Y.Z_x64-setup.exe.sig
 llmpro_X.Y.Z_x64_en-US.msi
@@ -402,8 +406,11 @@ OBS 路径：
 
 ```text
 llmpro/X.Y.Z/llmpro_X.Y.Z_aarch64.dmg
+llmpro/X.Y.Z/llmpro_X.Y.Z_x86_64.dmg
 llmpro/X.Y.Z/llmpro_aarch64.app.tar.gz
+llmpro/X.Y.Z/llmpro_x86_64.app.tar.gz
 llmpro/X.Y.Z/llmpro_aarch64.app.tar.gz.sig
+llmpro/X.Y.Z/llmpro_x86_64.app.tar.gz.sig
 llmpro/X.Y.Z/llmpro_X.Y.Z_x64-setup.exe
 llmpro/X.Y.Z/llmpro_X.Y.Z_x64-setup.exe.sig
 llmpro/X.Y.Z/llmpro_X.Y.Z_x64_en-US.msi
@@ -463,16 +470,20 @@ curl -fsSL "$OBS_BASE/llmpro/latest.json"   | jq '.platforms | with_entries(.val
 示例：
 
 ```bash
-curl -fL --max-time 180 -o /tmp/llmpro.dmg   "$OBS_BASE/llmpro/X.Y.Z/llmpro_X.Y.Z_aarch64.dmg"
-test -s /tmp/llmpro.dmg
+for arch in aarch64 x86_64; do
+  curl -fL --max-time 180 -o "/tmp/llmpro_$arch.dmg" "$OBS_BASE/llmpro/X.Y.Z/llmpro_X.Y.Z_$arch.dmg"
+  test -s "/tmp/llmpro_$arch.dmg"
+done
 ```
 
 ### 11.4 macOS 包验收
 
 ```bash
-hdiutil verify /tmp/llmpro.dmg
-codesign -dv --verbose=2 /tmp/llmpro.dmg
-spctl --assess --type open --context context:primary-signature --verbose=2 /tmp/llmpro.dmg
+for arch in aarch64 x86_64; do
+  hdiutil verify "/tmp/llmpro_$arch.dmg"
+  codesign --verify --verbose=2 "/tmp/llmpro_$arch.dmg"
+  spctl --assess --type open --context context:primary-signature --verbose=2 "/tmp/llmpro_$arch.dmg"
+done
 ```
 
 期望：

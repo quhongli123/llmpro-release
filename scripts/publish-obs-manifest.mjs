@@ -57,6 +57,7 @@ const versionBaseUrl = `${publicBaseUrl}/llmpro/${version}`;
 
 const installers = [
   `llmpro_${version}_aarch64.dmg`,
+  `llmpro_${version}_x86_64.dmg`,
   `llmpro_${version}_x64-setup.exe`,
   `llmpro_${version}_x64_en-US.msi`,
 ];
@@ -67,15 +68,18 @@ for (const installer of installers) {
 }
 
 const macUpdater = 'llmpro_aarch64.app.tar.gz';
-const [, nsis, msi] = installers;
+const intelUpdater = 'llmpro_x86_64.app.tar.gz';
+const [, , nsis, msi] = installers;
 const expectedUpdaters = {
   'darwin-aarch64': [macUpdater],
   'darwin-aarch64-app': [macUpdater],
+  'darwin-x86_64': [intelUpdater],
+  'darwin-x86_64-app': [intelUpdater],
   'windows-x86_64': [nsis, msi],
   'windows-x86_64-nsis': [nsis],
   'windows-x86_64-msi': [msi],
 };
-for (const platform of ['darwin-aarch64', 'windows-x86_64', 'windows-x86_64-nsis', 'windows-x86_64-msi']) {
+for (const platform of Object.keys(expectedUpdaters)) {
   if (!manifest.platforms?.[platform]) {
     throw new Error(`Missing signed updater for ${platform}`);
   }
@@ -101,7 +105,7 @@ for (const [platform, target] of Object.entries(manifest.platforms ?? {})) {
 }
 
 mkdirSync(uploadDir, { recursive: true });
-const versionedAssets = [...installers, macUpdater, ...[macUpdater, nsis, msi].map((file) => `${file}.sig`)];
+const versionedAssets = [...installers, macUpdater, intelUpdater, ...[macUpdater, intelUpdater, nsis, msi].map((file) => `${file}.sig`)];
 for (const fileName of versionedAssets) {
   copyFileSync(join(releaseDir, fileName), join(uploadDir, fileName));
 }

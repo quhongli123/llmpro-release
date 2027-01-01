@@ -151,6 +151,10 @@ jobs:
             runner: ${{ inputs.macos_runner }}
             target: aarch64-apple-darwin
             bundles: dmg
+          - name: macos-intel
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            bundles: dmg
           - name: windows
             runner: windows-2022
             target: x86_64-pc-windows-msvc
@@ -221,6 +225,18 @@ jobs:
             --no-sign \
             --ci \
             -- --locked
+
+      - name: Verify native Intel executable
+        if: matrix.name == 'macos-intel'
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          exe=src-tauri/target/x86_64-apple-darwin/release/llmpro
+          test "$(lipo -archs "$exe")" = x86_64
+          version="$(node -p "require('./package.json').version")"
+          test "$("$exe" --version)" = "llmpro $version"
+          echo "Verified llmpro $version on native Intel macOS"
 
       - name: Upload candidate artifact
         uses: actions/upload-artifact@v4

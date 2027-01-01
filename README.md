@@ -4,11 +4,12 @@ llmpro 桌面客户端 —— 一键把 Claude Code / Codex 指向 llm-center �
 
 ## 下载安装
 
-安装包和自动更新文件发布到 OBS；GitHub Release 只保留兼容旧版本的桥接清单。
+安装包和自动更新文件同时发布到 OBS 和 GitHub Release。Mac 自动更新按应用的架构分别下载，Intel 版本使用 `darwin-x86_64` 和 `darwin-x86_64-app`。
 
 | 平台                  | 文件                         |
 | --------------------- | ---------------------------- |
 | macOS (Apple Silicon) | `llmpro_x.y.z_aarch64.dmg`   |
+| macOS (Intel)         | `llmpro_x.y.z_x86_64.dmg`    |
 | Windows               | `llmpro_x.y.z_x64-setup.exe` |
 | Linux                 | 当前正式发布流水线未产出     |
 
@@ -31,7 +32,7 @@ AI 和自动化执行的完整规范见 [docs/RELEASE_RUNBOOK.md](docs/RELEASE_R
 
 preflight 会提前检查源码版本、tag、发布说明、签名/OBS 配置和当前 OBS 版本，配置不全时不会启动 15 分钟以上的编译。
 
-macOS 默认使用 `macos-15` 原生 Apple Silicon runner。遇到 hosted runner 排队异常时，可在手动触发时选择 `macos-15-intel` 兜底；Intel 交叉编译会明显更慢。
+Intel Mac 使用 `macos-15-intel` 原生构建。Apple Silicon 默认使用 `macos-15` 原生 Apple Silicon runner。遇到 hosted runner 排队异常时，可在手动触发时选择 `macos-15-intel` 兜底；Intel 交叉编译会明显更慢。
 
 发布阶段的时间边界：
 
